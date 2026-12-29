@@ -13,6 +13,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { AgriTraceLogo } from "@/components/brand/agritrace-logo";
+import { Terrain3DShowcase } from "@/components/visuals/terrain-3d-showcase";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -137,7 +138,11 @@ export default function LoginPage() {
             traceability, and 8-dimension institutional due diligence.
           </p>
 
-          <div className="mt-8 space-y-3 text-xs text-[#D4E3DD]">
+          <div className="mt-8">
+            <Terrain3DShowcase compact />
+          </div>
+
+          <div className="mt-6 space-y-2.5 text-xs text-[#D4E3DD]">
             {[
               "PostgreSQL Row Level Security & HMAC Session Integrity",
               "Automatic Farmer PII Masking for Investor Accounts",

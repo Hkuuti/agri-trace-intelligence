@@ -675,7 +675,7 @@ function KpiCard({
           <span className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5E7682]">
             {title}
           </span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#DCE4DE] bg-[#F7F9F7] shadow-2xs">
+          <div className="icon-cube-3d flex h-9 w-9 items-center justify-center rounded-xl">
             {icon}
           </div>
         </div>

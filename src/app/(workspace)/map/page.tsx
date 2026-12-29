@@ -326,32 +326,34 @@ export default function MapPage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-8 space-y-4">
-          <div className="relative overflow-hidden rounded-2xl border border-[#D4DFD7] shadow-[0_8px_28px_-14px_rgba(20,42,54,0.22)]">
-            <FarmLeafletMap
-              farms={filteredFarms}
-              boundaries={filteredBoundaries}
-              cooperatives={snapshot.cooperatives}
-              farmers={snapshot.farmers}
-              selectedFarmId={selectedFarmId}
-              drawingMode={drawingMode}
-              draftPoints={draftPoints}
-              onAddDraftPoint={(pt) => setDraftPoints((prev) => [...prev, pt])}
-              onSelectFarm={(id) => setSelectedFarmId(id)}
-            />
-            {/* Floating Map Legend */}
-            <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-3 rounded-xl border border-white/20 bg-[#142A36]/90 px-3.5 py-2 text-[11px] text-white shadow-lg backdrop-blur-md">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#4E9B70] ring-1 ring-white" />
-                Polygon Mapped
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-500 ring-1 ring-white" />
-                Point Only
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#142A36] ring-2 ring-white" />
-                Cooperative Hub
-              </span>
+          <div className="surface-card p-2 rounded-3xl">
+            <div className="console-recessed-3d relative overflow-hidden rounded-2xl border border-[#123C32]/15">
+              <FarmLeafletMap
+                farms={filteredFarms}
+                boundaries={filteredBoundaries}
+                cooperatives={snapshot.cooperatives}
+                farmers={snapshot.farmers}
+                selectedFarmId={selectedFarmId}
+                drawingMode={drawingMode}
+                draftPoints={draftPoints}
+                onAddDraftPoint={(pt) => setDraftPoints((prev) => [...prev, pt])}
+                onSelectFarm={(id) => setSelectedFarmId(id)}
+              />
+              {/* Floating 3D Glass Map Legend */}
+              <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-3 rounded-xl border border-white/25 border-b-2 border-b-black/45 bg-[#142A36]/92 px-3.5 py-2 text-[11px] text-white shadow-[0_14px_30px_-8px_rgba(0,0,0,0.45)] backdrop-blur-md">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#4E9B70] ring-1 ring-white shadow-[0_0_8px_#4E9B70]" />
+                  Polygon Mapped
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500 ring-1 ring-white" />
+                  Point Only
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#142A36] ring-2 ring-white" />
+                  Cooperative Hub
+                </span>
+              </div>
             </div>
           </div>
 

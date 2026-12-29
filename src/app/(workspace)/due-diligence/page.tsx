@@ -23,15 +23,15 @@ function ReadinessRing({ pct }: { pct: number }) {
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (pct / 100) * circumference;
   return (
-    <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
-      <svg className="h-20 w-20 -rotate-90" viewBox="0 0 72 72">
+    <div className="icon-cube-3d relative flex h-24 w-24 shrink-0 items-center justify-center rounded-full">
+      <svg className="h-20 w-20 -rotate-90 drop-shadow-xs" viewBox="0 0 72 72">
         <circle
           cx="36"
           cy="36"
           r={radius}
           fill="none"
-          stroke="#E9EEEA"
-          strokeWidth="6"
+          stroke="#DCE4DE"
+          strokeWidth="6.5"
         />
         <circle
           cx="36"
@@ -39,7 +39,7 @@ function ReadinessRing({ pct }: { pct: number }) {
           r={radius}
           fill="none"
           stroke={pct >= 80 ? "#4E9B70" : pct >= 55 ? "#123C32" : "#D97706"}
-          strokeWidth="6"
+          strokeWidth="6.5"
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}

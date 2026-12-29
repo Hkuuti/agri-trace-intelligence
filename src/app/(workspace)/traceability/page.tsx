@@ -352,7 +352,7 @@ export default function TraceabilityPage() {
                           key={ev.id}
                           className="relative flex items-start gap-3.5 rounded-xl border border-[#EDF2EE] bg-[#FAFBF9] p-3.5 text-xs"
                         >
-                          <div className="-ml-7 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#DCE4DE] bg-white shadow-2xs">
+                          <div className="icon-cube-3d -ml-7 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full">
                             {ev.verification_state === "unverified" ? (
                               <Clock className="h-3.5 w-3.5 text-amber-600" />
                             ) : (
