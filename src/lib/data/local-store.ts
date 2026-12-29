@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import {
   createEmptyDatabaseState,
@@ -13,7 +14,11 @@ export function setLocalDataDirForTesting(dir: string | null): void {
 }
 
 export function getLocalDataDir(): string {
-  return customDataDir ?? path.join(process.cwd(), ".agritrace-data");
+  if (customDataDir) return customDataDir;
+  if (process.env.VERCEL) {
+    return path.join(os.tmpdir(), ".agritrace-data");
+  }
+  return path.join(process.cwd(), ".agritrace-data");
 }
 
 function getDbFilePath(): string {
