@@ -3,12 +3,14 @@ import { cn } from "@/lib/utils";
 
 export function Card({
   className,
+  interactive = false,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+}: React.HTMLAttributes<HTMLDivElement> & { interactive?: boolean }) {
   return (
     <div
       className={cn(
-        "rounded-xl border border-[#DCE4DE] bg-white shadow-[0_1px_2px_rgba(20,42,54,0.04)]",
+        "surface-card rounded-2xl overflow-hidden",
+        interactive && "surface-card-interactive",
         className
       )}
       {...props}
@@ -22,7 +24,10 @@ export function CardHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex items-start justify-between gap-4 border-b border-[#EEF3EF] px-5 py-4", className)}
+      className={cn(
+        "flex flex-wrap items-start justify-between gap-4 border-b border-[#EDF2EE] bg-gradient-to-b from-white to-[#FAFBF9] px-5 py-4",
+        className
+      )}
       {...props}
     />
   );
@@ -34,7 +39,10 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-sm font-semibold tracking-tight text-[#142A36]", className)}
+      className={cn(
+        "font-display text-[14px] font-semibold tracking-tight text-[#142A36]",
+        className
+      )}
       {...props}
     />
   );
@@ -45,7 +53,7 @@ export function CardDescription({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("text-xs text-[#546974] mt-0.5", className)} {...props} />
+    <p className={cn("mt-0.5 text-xs leading-relaxed text-[#546974]", className)} {...props} />
   );
 }
 

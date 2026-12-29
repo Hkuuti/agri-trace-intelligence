@@ -23,25 +23,25 @@ export function Modal({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#142A36]/45 backdrop-blur-[1px]" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#142A36]/55 backdrop-blur-xs" />
         <Dialog.Content
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 w-[94vw] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[#DCE4DE] bg-white shadow-xl focus:outline-none max-h-[90vh] flex flex-col",
+            "fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[94vw] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-[#D4DFD7] bg-white shadow-[0_24px_64px_-16px_rgba(20,42,54,0.35)] focus:outline-none",
             maxWidth
           )}
         >
-          <div className="flex items-start justify-between gap-4 border-b border-[#E9EEEA] px-6 py-4">
+          <div className="flex items-start justify-between gap-4 border-b border-[#EDF2EE] bg-gradient-to-b from-[#FAFBF9] to-white px-6 py-4">
             <div>
-              <Dialog.Title className="text-base font-semibold text-[#142A36]">
+              <Dialog.Title className="font-display text-base font-semibold tracking-tight text-[#142A36]">
                 {title}
               </Dialog.Title>
               {description && (
-                <Dialog.Description className="mt-1 text-xs text-[#546974]">
+                <Dialog.Description className="mt-1 text-xs leading-relaxed text-[#546974]">
                   {description}
                 </Dialog.Description>
               )}
             </div>
-            <Dialog.Close className="rounded-md p-1 text-[#546974] hover:bg-[#E9EEEA] hover:text-[#142A36] cursor-pointer">
+            <Dialog.Close className="rounded-lg border border-transparent p-1.5 text-[#546974] transition-colors hover:border-[#DCE4DE] hover:bg-[#F7F9F7] hover:text-[#142A36] cursor-pointer">
               <X className="h-4 w-4" />
             </Dialog.Close>
           </div>

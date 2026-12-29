@@ -312,7 +312,7 @@ export default function FarmersPage() {
         <Card>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E9EEEA] bg-[#F7F9F7] text-[#546974]">
+              <thead className="border-b border-[#EDF2EE] bg-[#FAFBF9] text-[11px] font-semibold uppercase tracking-wider text-[#5E7682]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Farmer ID</th>
                   <th className="px-4 py-3 font-medium">

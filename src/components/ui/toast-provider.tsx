@@ -37,31 +37,33 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ notify }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[60] flex max-w-sm flex-col gap-2">
+      <div className="fixed bottom-5 right-5 z-[60] flex max-w-sm flex-col gap-2.5">
         {toasts.map((t) => (
           <div
             key={t.id}
             role="status"
-            className="flex items-start gap-3 rounded-xl border border-[#DCE4DE] bg-white px-4 py-3 shadow-lg"
+            className="flex items-start gap-3 rounded-2xl border border-[#D4DFD7] bg-white/95 p-4 shadow-[0_14px_38px_-10px_rgba(20,42,54,0.22)] backdrop-blur-md"
           >
-            {t.kind === "success" && (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4E9B70]" />
-            )}
-            {t.kind === "error" && (
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-            )}
-            {t.kind === "info" && (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#123C32]" />
-            )}
+            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F7F9F7] border border-[#E9EEEA]">
+              {t.kind === "success" && (
+                <CheckCircle2 className="h-4 w-4 text-[#4E9B70]" />
+              )}
+              {t.kind === "error" && (
+                <AlertCircle className="h-4 w-4 text-red-600" />
+              )}
+              {t.kind === "info" && (
+                <Info className="h-4 w-4 text-[#123C32]" />
+              )}
+            </div>
             <div className="flex-1 text-xs">
               <div className="font-semibold text-[#142A36]">{t.title}</div>
               {t.description && (
-                <div className="mt-0.5 text-[#546974]">{t.description}</div>
+                <div className="mt-0.5 leading-relaxed text-[#546974]">{t.description}</div>
               )}
             </div>
             <button
               onClick={() => dismiss(t.id)}
-              className="text-[#788C96] hover:text-[#142A36] cursor-pointer"
+              className="rounded-md p-1 text-[#788C96] hover:bg-[#F7F9F7] hover:text-[#142A36] cursor-pointer"
               aria-label="Dismiss notification"
             >
               <X className="h-3.5 w-3.5" />

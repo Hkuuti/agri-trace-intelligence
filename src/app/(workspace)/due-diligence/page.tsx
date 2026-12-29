@@ -18,6 +18,40 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast-provider";
 import { formatDate } from "@/lib/utils";
 
+function ReadinessRing({ pct }: { pct: number }) {
+  const radius = 30;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (pct / 100) * circumference;
+  return (
+    <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
+      <svg className="h-20 w-20 -rotate-90" viewBox="0 0 72 72">
+        <circle
+          cx="36"
+          cy="36"
+          r={radius}
+          fill="none"
+          stroke="#E9EEEA"
+          strokeWidth="6"
+        />
+        <circle
+          cx="36"
+          cy="36"
+          r={radius}
+          fill="none"
+          stroke={pct >= 80 ? "#4E9B70" : pct >= 55 ? "#123C32" : "#D97706"}
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <span className="absolute font-display text-sm font-semibold text-[#142A36] tabular-nums">
+        {pct}%
+      </span>
+    </div>
+  );
+}
+
 export default function DueDiligencePage() {
   const { snapshot, loading, error, refresh, can } = useWorkspace();
   const { notify } = useToast();
@@ -74,7 +108,7 @@ export default function DueDiligencePage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#142A36]">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#142A36]">
             Due Diligence &amp; Readiness
           </h1>
           <p className="mt-1 text-xs text-[#546974]">
@@ -103,7 +137,7 @@ export default function DueDiligencePage() {
         )}
       </div>
 
-      <div className="flex items-start gap-3 rounded-xl border border-[#DCE4DE] bg-white px-4 py-3 text-xs text-[#455A64]">
+      <div className="flex items-start gap-3 rounded-2xl border border-[#DCE4DE] bg-white px-4 py-3.5 text-xs text-[#455A64] shadow-2xs">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#123C32]" />
         <div>
           <strong>Methodology Disclosure:</strong> Completeness percentages represent the unweighted
@@ -128,14 +162,15 @@ export default function DueDiligencePage() {
               return (
                 <Card
                   key={ass.id}
+                  interactive
                   onClick={() => setSelectedAssessmentId(ass.id)}
-                  className={`cursor-pointer transition-colors ${
-                    active ? "border-[#123C32] ring-1 ring-[#123C32]/30" : "hover:bg-white"
+                  className={`cursor-pointer ${
+                    active ? "border-[#123C32] ring-2 ring-[#123C32]/15" : ""
                   }`}
                 >
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="text-xs font-semibold text-[#142A36]">
+                      <div className="font-display text-xs font-semibold text-[#142A36]">
                         {coopMap.get(ass.cooperative_id) ?? "Cooperative"}
                       </div>
                       <Badge tone={statusToTone(ass.status)}>
@@ -143,7 +178,7 @@ export default function DueDiligencePage() {
                       </Badge>
                     </div>
                     <div className="mt-3 flex items-baseline justify-between">
-                      <span className="text-2xl font-semibold text-[#123C32]">
+                      <span className="font-display text-2xl font-semibold text-[#123C32] tabular-nums">
                         {ass.overall_completeness_pct}%
                       </span>
                       <span className="text-[11px] text-[#546974]">
@@ -167,29 +202,24 @@ export default function DueDiligencePage() {
               <>
                 <Card>
                   <CardHeader>
-                    <div>
+                    <div className="max-w-xl">
                       <CardTitle>
                         {coopMap.get(activeAssessment.cooperative_id)} — Evidence Breakdown
                       </CardTitle>
                       <CardDescription>{activeAssessment.methodology_note}</CardDescription>
                     </div>
-                    <div className="text-right">
-                      <div className="text-2xl font-semibold text-[#123C32]">
-                        {activeAssessment.overall_completeness_pct}%
-                      </div>
-                      <div className="text-[11px] text-[#546974]">Data Completeness</div>
-                    </div>
+                    <ReadinessRing pct={activeAssessment.overall_completeness_pct} />
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {activeAssessment.checklist_breakdown.map((item) => (
                       <div
                         key={item.dimension}
-                        className="rounded-lg border border-[#E9EEEA] bg-[#F7F9F7] p-3.5 text-xs"
+                        className="rounded-xl border border-[#EDF2EE] bg-[#FAFBF9] p-3.5 text-xs"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-semibold text-[#142A36]">{item.dimension}</span>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-semibold text-[#123C32]">
+                            <span className="font-mono font-semibold text-[#123C32] tabular-nums">
                               {item.score}%
                             </span>
                             <Badge
@@ -205,7 +235,19 @@ export default function DueDiligencePage() {
                             </Badge>
                           </div>
                         </div>
-                        <p className="mt-1 text-[#546974]">{item.evidence_summary}</p>
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E9EEEA]">
+                          <div
+                            className={`h-full rounded-full ${
+                              item.status === "completed"
+                                ? "bg-[#4E9B70]"
+                                : item.status === "missing"
+                                  ? "bg-red-500"
+                                  : "bg-amber-500"
+                            }`}
+                            style={{ width: `${item.score}%` }}
+                          />
+                        </div>
+                        <p className="mt-2 text-[#546974]">{item.evidence_summary}</p>
                       </div>
                     ))}
                   </CardContent>

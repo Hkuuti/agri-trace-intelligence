@@ -4,6 +4,8 @@ import React, { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -14,16 +16,16 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-  Area,
-  AreaChart,
 } from "recharts";
 import {
   ArrowUpRight,
   Building2,
   CheckCircle2,
   FileCheck2,
+  Globe2,
   MapPin,
   QrCode,
+  ShieldCheck,
   Sprout,
   Tractor,
   Users,
@@ -37,6 +39,42 @@ import { computeOverviewMetrics } from "@/lib/domain/calculations";
 import { formatDate, formatNumber } from "@/lib/utils";
 
 const CHART_COLORS = ["#123C32", "#4E9B70", "#142A36", "#7FB798", "#A3C9B4", "#3E6B5C"];
+
+function ExecutiveTooltip({
+  active,
+  payload,
+  label,
+  unit = "",
+}: {
+  active?: boolean;
+  payload?: Array<{ name?: string; value?: number | string; color?: string }>;
+  label?: string;
+  unit?: string;
+}) {
+  if (!active || !payload || payload.length === 0) return null;
+  return (
+    <div className="rounded-xl border border-white/10 bg-[#142A36] px-3.5 py-2.5 text-xs text-white shadow-xl">
+      {label && <div className="mb-1.5 font-semibold text-[#9CE3BA]">{label}</div>}
+      <div className="space-y-1">
+        {payload.map((entry, idx) => (
+          <div key={idx} className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-1.5 text-[#D1E0DB]">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: entry.color || "#4E9B70" }}
+              />
+              {entry.name}
+            </span>
+            <span className="font-mono font-semibold tabular-nums">
+              {typeof entry.value === "number" ? formatNumber(entry.value) : entry.value}
+              {unit ? ` ${unit}` : ""}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -124,6 +162,7 @@ export default function DashboardPage() {
         .filter((p) => p.cooperative_id === coop.id)
         .reduce((s, p) => s + p.normalized_kg, 0);
       const hectares = farms.reduce((s, f) => s + f.area_ha, 0);
+      const readiness = snapshot.assessments.find((a) => a.cooperative_id === coop.id);
       return {
         id: coop.id,
         name: coop.name,
@@ -133,6 +172,7 @@ export default function DashboardPage() {
         farmerCount: farmers.length || farms.length,
         hectares,
         prodKg,
+        readinessPct: readiness?.overall_completeness_pct ?? null,
       };
     });
   }, [snapshot]);
@@ -147,30 +187,97 @@ export default function DashboardPage() {
     snapshot.farms.length > 0 ||
     snapshot.production.length > 0;
 
+  const boundaryCoveragePct =
+    metrics.mappedFarmsCount > 0
+      ? Math.round((metrics.farmsWithBoundariesCount / metrics.mappedFarmsCount) * 100)
+      : 0;
+
+  const batchVerificationPct =
+    metrics.traceableBatchesCount > 0
+      ? Math.round((metrics.verifiedBatchesCount / metrics.traceableBatchesCount) * 100)
+      : 0;
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#142A36]">
-            Overview Intelligence
-          </h1>
-          <p className="mt-1 text-xs text-[#546974]">
-            Live operational metrics derived directly from verified and operational database records.
-          </p>
+      {/* Executive Command Header */}
+      <div className="bg-forest-banner relative overflow-hidden rounded-2xl border border-[#123C32]/25 p-6 text-white shadow-[0_14px_40px_-18px_rgba(18,60,50,0.55)]">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-[#9CE3BA]">
+              <ShieldCheck className="h-3 w-3" />
+              Live Operational Telemetry
+            </div>
+            <h1 className="mt-2.5 font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              Overview Intelligence
+            </h1>
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#C4D7D0]">
+              Real-time supply network metrics derived directly from verified and operational database
+              records across active cooperatives.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link href="/map">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-white/20 bg-white/10 text-white hover:bg-white/20"
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                Geospatial Map
+              </Button>
+            </Link>
+            <Link href="/due-diligence">
+              <Button variant="accent" size="sm">
+                Due Diligence Readiness
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/map">
-            <Button variant="outline" size="sm">
-              <MapPin className="h-3.5 w-3.5" />
-              Open Geospatial Map
-            </Button>
-          </Link>
-          <Link href="/due-diligence">
-            <Button variant="primary" size="sm">
-              Due Diligence Readiness
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
+
+        <div className="mt-6 grid gap-3 border-t border-white/10 pt-5 sm:grid-cols-3">
+          <div className="rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+            <div className="flex items-center justify-between text-[11px] text-[#B0CCC1]">
+              <span>Boundary Polygon Coverage</span>
+              <span className="font-mono font-semibold text-white tabular-nums">
+                {boundaryCoveragePct}%
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15">
+              <div
+                className="h-full rounded-full bg-[#4E9B70]"
+                style={{ width: `${boundaryCoveragePct}%` }}
+              />
+            </div>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+            <div className="flex items-center justify-between text-[11px] text-[#B0CCC1]">
+              <span>Batch Chain-of-Custody Verification</span>
+              <span className="font-mono font-semibold text-white tabular-nums">
+                {batchVerificationPct}%
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15">
+              <div
+                className="h-full rounded-full bg-[#7ED0A0]"
+                style={{ width: `${batchVerificationPct}%` }}
+              />
+            </div>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+            <div className="flex items-center justify-between text-[11px] text-[#B0CCC1]">
+              <span>Documentation Completeness</span>
+              <span className="font-mono font-semibold text-white tabular-nums">
+                {metrics.documentationCompletenessPct}%
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15">
+              <div
+                className="h-full rounded-full bg-amber-400"
+                style={{ width: `${metrics.documentationCompletenessPct}%` }}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -265,17 +372,27 @@ export default function DashboardPage() {
                     Harvest quantities normalized to kilograms across active commodities
                   </CardDescription>
                 </div>
+                <div className="flex items-center gap-3 text-[11px] text-[#546974]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-xs bg-[#CBD8CF]" />
+                    Expected
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-xs bg-[#123C32]" />
+                    Actual
+                  </span>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={productionByCrop} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E9EEEA" />
-                      <XAxis dataKey="crop" tick={{ fontSize: 12, fill: "#546974" }} />
-                      <YAxis tick={{ fontSize: 11, fill: "#546974" }} />
-                      <Tooltip />
-                      <Bar dataKey="expectedKg" name="Expected (kg)" fill="#CBD8CF" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="actualKg" name="Actual (kg)" fill="#123C32" radius={[4, 4, 0, 0]} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E9EEEA" vertical={false} />
+                      <XAxis dataKey="crop" tick={{ fontSize: 12, fill: "#546974" }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fontSize: 11, fill: "#546974" }} axisLine={false} tickLine={false} />
+                      <Tooltip content={<ExecutiveTooltip unit="kg" />} cursor={{ fill: "#F7F9F7" }} />
+                      <Bar dataKey="expectedKg" name="Expected" fill="#CBD8CF" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="actualKg" name="Actual" fill="#123C32" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -300,29 +417,34 @@ export default function DashboardPage() {
                   {isInvestor || registrationTrends.length === 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={countryDistribution}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E9EEEA" />
-                        <XAxis dataKey="country" tick={{ fontSize: 12, fill: "#546974" }} />
-                        <YAxis tick={{ fontSize: 11, fill: "#546974" }} />
-                        <Tooltip />
-                        <Bar dataKey="hectares" name="Mapped Area (ha)" fill="#4E9B70" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="farms" name="Mapped Farms" fill="#142A36" radius={[4, 4, 0, 0]} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E9EEEA" vertical={false} />
+                        <XAxis dataKey="country" tick={{ fontSize: 12, fill: "#546974" }} axisLine={false} tickLine={false} />
+                        <YAxis tick={{ fontSize: 11, fill: "#546974" }} axisLine={false} tickLine={false} />
+                        <Tooltip content={<ExecutiveTooltip />} cursor={{ fill: "#F7F9F7" }} />
+                        <Bar dataKey="hectares" name="Mapped Area (ha)" fill="#4E9B70" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="farms" name="Mapped Farms" fill="#142A36" radius={[6, 6, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   ) : (
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={registrationTrends}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E9EEEA" />
-                        <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#546974" }} />
-                        <YAxis tick={{ fontSize: 11, fill: "#546974" }} allowDecimals={false} />
-                        <Tooltip />
+                        <defs>
+                          <linearGradient id="farmerAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#4E9B70" stopOpacity={0.35} />
+                            <stop offset="95%" stopColor="#4E9B70" stopOpacity={0.02} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E9EEEA" vertical={false} />
+                        <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#546974" }} axisLine={false} tickLine={false} />
+                        <YAxis tick={{ fontSize: 11, fill: "#546974" }} allowDecimals={false} axisLine={false} tickLine={false} />
+                        <Tooltip content={<ExecutiveTooltip />} />
                         <Area
                           type="monotone"
                           dataKey="farmers"
                           name="Cumulative Farmers"
                           stroke="#123C32"
-                          fill="#4E9B70"
-                          fillOpacity={0.22}
-                          strokeWidth={2}
+                          fill="url(#farmerAreaGrad)"
+                          strokeWidth={2.5}
                         />
                       </AreaChart>
                     </ResponsiveContainer>
@@ -336,21 +458,22 @@ export default function DashboardPage() {
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Crop Distribution (Cultivated Hectares)</CardTitle>
+                  <CardTitle>Crop Distribution (Hectares)</CardTitle>
                   <CardDescription>Share of mapped agricultural land by crop</CardDescription>
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="h-64 w-full">
+                <div className="h-60 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={cropDistribution}
                         dataKey="value"
                         nameKey="name"
-                        innerRadius={52}
-                        outerRadius={82}
+                        innerRadius={56}
+                        outerRadius={84}
                         paddingAngle={3}
+                        strokeWidth={0}
                       >
                         {cropDistribution.map((entry, index) => (
                           <Cell
@@ -359,21 +482,26 @@ export default function DashboardPage() {
                           />
                         ))}
                       </Pie>
-                      <Tooltip formatter={(v) => `${v} ha`} />
+                      <Tooltip content={<ExecutiveTooltip unit="ha" />} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
                   {cropDistribution.map((c, idx) => (
-                    <div key={c.name} className="flex items-center justify-between rounded bg-[#F7F9F7] px-2.5 py-1.5">
-                      <span className="flex items-center gap-1.5 text-[#142A36]">
+                    <div
+                      key={c.name}
+                      className="flex items-center justify-between rounded-xl border border-[#EDF2EE] bg-[#FAFBF9] px-2.5 py-2"
+                    >
+                      <span className="flex items-center gap-1.5 font-medium text-[#142A36]">
                         <span
                           className="h-2.5 w-2.5 rounded-full"
                           style={{ backgroundColor: CHART_COLORS[idx % CHART_COLORS.length] }}
                         />
                         {c.name}
                       </span>
-                      <span className="font-medium text-[#546974]">{c.value} ha</span>
+                      <span className="font-mono font-semibold text-[#546974] tabular-nums">
+                        {c.value} ha
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -383,39 +511,61 @@ export default function DashboardPage() {
             <Card className="lg:col-span-2">
               <CardHeader>
                 <div>
-                  <CardTitle>Cooperative Performance &amp; Country Exposure</CardTitle>
+                  <CardTitle>Cooperative Performance &amp; Readiness</CardTitle>
                   <CardDescription>
-                    Registered land, active plots, and recorded production per cooperative
+                    Registered land, active plots, recorded output, and evidence readiness
                   </CardDescription>
                 </div>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#E9EEEA] bg-[#F7F9F7] text-[#546974]">
+                    <thead className="border-b border-[#EDF2EE] bg-[#FAFBF9] text-[11px] font-semibold uppercase tracking-wider text-[#5E7682]">
                       <tr>
-                        <th className="px-4 py-3 font-medium">Cooperative</th>
-                        <th className="px-4 py-3 font-medium">Commodity</th>
-                        <th className="px-4 py-3 font-medium">Plots</th>
-                        <th className="px-4 py-3 font-medium">Hectares</th>
-                        <th className="px-4 py-3 font-medium">Production</th>
-                        <th className="px-4 py-3 font-medium">Status</th>
+                        <th className="px-4 py-3">Cooperative</th>
+                        <th className="px-4 py-3">Commodity</th>
+                        <th className="px-4 py-3">Plots</th>
+                        <th className="px-4 py-3">Hectares</th>
+                        <th className="px-4 py-3">Production</th>
+                        <th className="px-4 py-3">Readiness</th>
+                        <th className="px-4 py-3">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEF3EF]">
+                    <tbody className="divide-y divide-[#F0F4F1]">
                       {cooperativePerformance.map((coop) => (
-                        <tr key={coop.id} className="hover:bg-[#F7F9F7]">
-                          <td className="px-4 py-3 font-medium text-[#142A36]">
-                            <div>{coop.name}</div>
+                        <tr key={coop.id} className="transition-colors hover:bg-[#F7F9F7]">
+                          <td className="px-4 py-3.5 font-medium text-[#142A36]">
+                            <div className="font-semibold">{coop.name}</div>
                             <div className="text-[11px] font-normal text-[#546974]">
                               {coop.district}
                             </div>
                           </td>
-                          <td className="px-4 py-3">{coop.commodity}</td>
-                          <td className="px-4 py-3">{coop.farmerCount}</td>
-                          <td className="px-4 py-3">{formatNumber(coop.hectares, 2)} ha</td>
-                          <td className="px-4 py-3">{formatNumber(coop.prodKg)} kg</td>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3.5">{coop.commodity}</td>
+                          <td className="px-4 py-3.5 font-mono tabular-nums">{coop.farmerCount}</td>
+                          <td className="px-4 py-3.5 font-mono tabular-nums">
+                            {formatNumber(coop.hectares, 2)} ha
+                          </td>
+                          <td className="px-4 py-3.5 font-mono font-medium tabular-nums">
+                            {formatNumber(coop.prodKg)} kg
+                          </td>
+                          <td className="px-4 py-3.5">
+                            {coop.readinessPct !== null ? (
+                              <div className="flex items-center gap-2">
+                                <div className="h-1.5 w-14 overflow-hidden rounded-full bg-[#E9EEEA]">
+                                  <div
+                                    className="h-full rounded-full bg-[#4E9B70]"
+                                    style={{ width: `${coop.readinessPct}%` }}
+                                  />
+                                </div>
+                                <span className="font-mono text-[11px] font-semibold text-[#123C32] tabular-nums">
+                                  {coop.readinessPct}%
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-[#788C96]">—</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3.5">
                             <Badge tone={statusToTone(coop.status)}>
                               {coop.status.replaceAll("_", " ")}
                             </Badge>
@@ -433,7 +583,10 @@ export default function DashboardPage() {
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Country Distribution</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <Globe2 className="h-4 w-4 text-[#4E9B70]" />
+                    Country Distribution
+                  </CardTitle>
                   <CardDescription>Active countries with mapped farms and cooperatives</CardDescription>
                 </div>
               </CardHeader>
@@ -442,15 +595,15 @@ export default function DashboardPage() {
                   {countryDistribution.map((c) => (
                     <div
                       key={c.country}
-                      className="flex items-center justify-between rounded-lg border border-[#EEF3EF] bg-[#F7F9F7] px-4 py-3 text-xs"
+                      className="flex items-center justify-between rounded-xl border border-[#EDF2EE] bg-[#FAFBF9] px-4 py-3.5 text-xs"
                     >
                       <div>
                         <div className="font-semibold text-[#142A36]">{c.country}</div>
-                        <div className="text-[#546974]">
+                        <div className="mt-0.5 text-[#546974]">
                           {c.cooperatives} cooperatives &bull; {c.farms} farms
                         </div>
                       </div>
-                      <div className="text-right font-semibold text-[#123C32]">
+                      <div className="text-right font-mono text-sm font-semibold text-[#123C32] tabular-nums">
                         {formatNumber(c.hectares, 2)} ha
                       </div>
                     </div>
@@ -463,7 +616,7 @@ export default function DashboardPage() {
               <CardHeader>
                 <div>
                   <CardTitle>Recent Operational Activities</CardTitle>
-                  <CardDescription>Latest audit events and traceability updates</CardDescription>
+                  <CardDescription>Latest immutable audit events and verifications</CardDescription>
                 </div>
               </CardHeader>
               <CardContent>
@@ -476,12 +629,15 @@ export default function DashboardPage() {
                     {snapshot.auditLogs.slice(0, 5).map((log) => (
                       <div
                         key={log.id}
-                        className="flex items-start justify-between gap-3 border-b border-[#EEF3EF] pb-2.5 last:border-0 last:pb-0 text-xs"
+                        className="flex items-start justify-between gap-3 border-b border-[#EDF2EE] pb-3 last:border-0 last:pb-0 text-xs"
                       >
-                        <div>
-                          <div className="font-medium text-[#142A36]">{log.summary}</div>
-                          <div className="mt-0.5 text-[11px] text-[#546974]">
-                            {log.actor_email ?? "System"} &bull; {log.action}
+                        <div className="flex items-start gap-2.5">
+                          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#4E9B70]" />
+                          <div>
+                            <div className="font-medium text-[#142A36]">{log.summary}</div>
+                            <div className="mt-0.5 font-mono text-[10px] text-[#546974]">
+                              {log.actor_email ?? "System"} &bull; {log.action}
+                            </div>
                           </div>
                         </div>
                         <span className="shrink-0 text-[11px] text-[#546974]">
@@ -512,15 +668,17 @@ function KpiCard({
   icon: React.ReactNode;
 }) {
   return (
-    <Card>
+    <Card interactive>
       <CardContent className="p-5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-[#546974]">{title}</span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E9EEEA]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5E7682]">
+            {title}
+          </span>
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#E6EDE8] bg-[#F7F9F7]">
             {icon}
           </div>
         </div>
-        <div className="mt-2.5 text-2xl font-semibold tracking-tight text-[#142A36]">
+        <div className="mt-3 font-display text-2xl font-semibold tracking-tight text-[#142A36] tabular-nums">
           {value}
         </div>
         <div className="mt-1 text-[11px] text-[#546974]">{subtitle}</div>

@@ -1,18 +1,14 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+const fieldControlClass =
+  "flex h-10 w-full rounded-xl border border-[#CFDAD2] bg-white px-3.5 py-2 text-[13px] text-[#142A36] shadow-[0_1px_2px_rgba(20,42,54,0.02)] transition-all placeholder:text-[#7F939D] hover:border-[#B5C6BA] focus-visible:border-[#123C32] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4E9B70]/15 disabled:cursor-not-allowed disabled:bg-[#F7F9F7]";
+
 export const Input = React.forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement>
 >(({ className, ...props }, ref) => (
-  <input
-    ref={ref}
-    className={cn(
-      "flex h-9 w-full rounded-lg border border-[#CFDAD2] bg-white px-3 py-1.5 text-sm text-[#142A36] placeholder:text-[#788C96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4E9B70] disabled:cursor-not-allowed disabled:bg-[#F7F9F7]",
-      className
-    )}
-    {...props}
-  />
+  <input ref={ref} className={cn(fieldControlClass, className)} {...props} />
 ));
 Input.displayName = "Input";
 
@@ -20,14 +16,7 @@ export const Select = React.forwardRef<
   HTMLSelectElement,
   React.SelectHTMLAttributes<HTMLSelectElement>
 >(({ className, children, ...props }, ref) => (
-  <select
-    ref={ref}
-    className={cn(
-      "flex h-9 w-full rounded-lg border border-[#CFDAD2] bg-white px-3 py-1.5 text-sm text-[#142A36] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4E9B70] disabled:cursor-not-allowed disabled:bg-[#F7F9F7]",
-      className
-    )}
-    {...props}
-  >
+  <select ref={ref} className={cn(fieldControlClass, className)} {...props}>
     {children}
   </select>
 ));
@@ -40,7 +29,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "flex min-h-[84px] w-full rounded-lg border border-[#CFDAD2] bg-white px-3 py-2 text-sm text-[#142A36] placeholder:text-[#788C96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4E9B70]",
+      "flex min-h-[88px] w-full rounded-xl border border-[#CFDAD2] bg-white px-3.5 py-2.5 text-[13px] text-[#142A36] shadow-[0_1px_2px_rgba(20,42,54,0.02)] transition-all placeholder:text-[#7F939D] hover:border-[#B5C6BA] focus-visible:border-[#123C32] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4E9B70]/15",
       className
     )}
     {...props}
@@ -56,7 +45,7 @@ export function FieldLabel({
   required?: boolean;
 }) {
   return (
-    <label className="mb-1 block text-xs font-medium text-[#142A36]">
+    <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#455A64]">
       {children}
       {required && <span className="ml-0.5 text-red-600">*</span>}
     </label>

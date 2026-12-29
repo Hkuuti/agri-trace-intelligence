@@ -21,11 +21,22 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast-provider";
 import { generateBatchQrDataUrl } from "@/lib/reports/qr";
 import type {
+  BatchStatus,
   HarvestBatch,
   TraceabilityEventType,
   TraceabilityVerificationState,
 } from "@/types/domain";
 import { formatDate, formatNumber } from "@/lib/utils";
+
+const PIPELINE_STAGES: Array<{ key: BatchStatus; label: string }> = [
+  { key: "harvest_registered", label: "Harvested" },
+  { key: "collected", label: "Collected" },
+  { key: "aggregated", label: "Aggregated" },
+  { key: "processed", label: "Processed" },
+  { key: "stored", label: "Stored" },
+  { key: "in_transit", label: "In Transit" },
+  { key: "delivered", label: "Delivered" },
+];
 
 export default function TraceabilityPage() {
   const { snapshot, loading, error, refresh, can, session } = useWorkspace();
@@ -39,7 +50,6 @@ export default function TraceabilityPage() {
   const [eventModalOpen, setEventModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Batch form
   const [batchCode, setBatchCode] = useState("");
   const [cropType, setCropType] = useState("Coffee");
   const [coopId, setCoopId] = useState("");
@@ -49,7 +59,6 @@ export default function TraceabilityPage() {
   const [collectionPoint, setCollectionPoint] = useState("");
   const [processingFacility, setProcessingFacility] = useState("");
 
-  // Event form
   const [eventType, setEventType] = useState<TraceabilityEventType>("collection");
   const [locationName, setLocationName] = useState("");
   const [actorName, setActorName] = useState("");
@@ -89,6 +98,9 @@ export default function TraceabilityPage() {
     : [];
 
   const coopMap = new Map(snapshot.cooperatives.map((c) => [c.id, c.name]));
+  const currentStageIdx = activeBatch
+    ? PIPELINE_STAGES.findIndex((s) => s.key === activeBatch.current_status)
+    : -1;
 
   const openBatchModal = () => {
     setBatchCode(`BCH-${Date.now().toString().slice(-5)}`);
@@ -194,7 +206,7 @@ export default function TraceabilityPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#142A36]">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#142A36]">
             Supply Chain Traceability
           </h1>
           <p className="mt-1 text-xs text-[#546974]">
@@ -225,8 +237,9 @@ export default function TraceabilityPage() {
               return (
                 <Card
                   key={batch.id}
-                  className={`cursor-pointer transition-colors ${
-                    selected ? "border-[#123C32] ring-1 ring-[#123C32]/30" : "hover:bg-white"
+                  interactive
+                  className={`cursor-pointer ${
+                    selected ? "border-[#123C32] ring-2 ring-[#123C32]/15" : ""
                   }`}
                   onClick={() => setSelectedBatchId(batch.id)}
                 >
@@ -236,7 +249,7 @@ export default function TraceabilityPage() {
                         <div className="font-mono text-xs font-semibold text-[#123C32]">
                           {batch.batch_code}
                         </div>
-                        <div className="mt-0.5 text-sm font-semibold text-[#142A36]">
+                        <div className="mt-0.5 font-display text-sm font-semibold text-[#142A36]">
                           {batch.crop_type} &bull; {formatNumber(batch.quantity_kg)} {batch.unit}
                         </div>
                       </div>
@@ -250,7 +263,7 @@ export default function TraceabilityPage() {
                         : "Direct Farm"}{" "}
                       &bull; {batch.collection_point}
                     </div>
-                    <div className="mt-3 flex items-center justify-between border-t border-[#EEF3EF] pt-2.5 text-[11px]">
+                    <div className="mt-3 flex items-center justify-between border-t border-[#EDF2EE] pt-2.5 text-[11px]">
                       <Badge tone="neutral">{batch.current_status.replaceAll("_", " ")}</Badge>
                       <button
                         type="button"
@@ -258,7 +271,7 @@ export default function TraceabilityPage() {
                           e.stopPropagation();
                           setQrBatch(batch);
                         }}
-                        className="inline-flex items-center gap-1 font-medium text-[#123C32] hover:underline"
+                        className="inline-flex items-center gap-1 font-semibold text-[#123C32] hover:underline"
                       >
                         <QrCode className="h-3.5 w-3.5" />
                         QR Verification
@@ -276,7 +289,7 @@ export default function TraceabilityPage() {
                 <CardHeader>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <CardTitle>{activeBatch.batch_code} — Chain of Custody</CardTitle>
+                      <CardTitle className="font-mono text-base">{activeBatch.batch_code}</CardTitle>
                       <Badge tone={statusToTone(activeBatch.verification_status)}>
                         {activeBatch.verification_status.replaceAll("_", " ")}
                       </Badge>
@@ -299,26 +312,54 @@ export default function TraceabilityPage() {
                     )}
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-6">
+                  {/* 7-Stage Pipeline Stepper */}
+                  <div className="rounded-xl border border-[#EDF2EE] bg-[#FAFBF9] p-3.5">
+                    <div className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5E7682]">
+                      Chain-of-Custody Stage Progress
+                    </div>
+                    <div className="grid grid-cols-7 gap-1.5">
+                      {PIPELINE_STAGES.map((stage, idx) => {
+                        const completed = idx <= currentStageIdx;
+                        return (
+                          <div key={stage.key} className="space-y-1.5">
+                            <div
+                              className={`h-1.5 rounded-full transition-colors ${
+                                completed ? "bg-[#4E9B70]" : "bg-[#DCE4DE]"
+                              }`}
+                            />
+                            <div
+                              className={`truncate text-[10px] font-medium ${
+                                completed ? "text-[#123C32]" : "text-[#788C96]"
+                              }`}
+                            >
+                              {stage.label}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   {batchEvents.length === 0 ? (
                     <p className="text-xs text-[#546974]">
                       No traceability events logged for this batch yet.
                     </p>
                   ) : (
-                    <div className="space-y-4">
+                    <div className="relative space-y-4 pl-4 before:absolute before:bottom-3 before:left-[15px] before:top-3 before:w-px before:bg-[#DCE4DE]">
                       {batchEvents.map((ev) => (
                         <div
                           key={ev.id}
-                          className="flex items-start gap-3 rounded-lg border border-[#E9EEEA] bg-[#F7F9F7] p-3.5 text-xs"
+                          className="relative flex items-start gap-3.5 rounded-xl border border-[#EDF2EE] bg-[#FAFBF9] p-3.5 text-xs"
                         >
-                          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white border border-[#DCE4DE]">
+                          <div className="-ml-7 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#DCE4DE] bg-white shadow-2xs">
                             {ev.verification_state === "unverified" ? (
                               <Clock className="h-3.5 w-3.5 text-amber-600" />
                             ) : (
                               <CheckCircle2 className="h-3.5 w-3.5 text-[#4E9B70]" />
                             )}
                           </div>
-                          <div className="flex-1 min-w-0">
+                          <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="font-semibold capitalize text-[#142A36]">
                                 {ev.event_type.replaceAll("_", " ")}
@@ -327,12 +368,14 @@ export default function TraceabilityPage() {
                                 {ev.verification_state.replaceAll("_", " ")}
                               </Badge>
                             </div>
-                            <div className="mt-1 flex flex-wrap items-center gap-3 text-[#546974]">
+                            <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[#546974]">
                               <span className="inline-flex items-center gap-1">
-                                <MapPin className="h-3 w-3" />
+                                <MapPin className="h-3 w-3 text-[#4E9B70]" />
                                 {ev.location_name}
                               </span>
-                              <span>{formatNumber(ev.quantity_kg)} kg</span>
+                              <span className="font-mono font-medium text-[#142A36]">
+                                {formatNumber(ev.quantity_kg)} kg
+                              </span>
                               <span>Actor: {ev.actor_name}</span>
                               <span>{formatDate(ev.event_timestamp)}</span>
                             </div>
@@ -359,21 +402,23 @@ export default function TraceabilityPage() {
       >
         {qrBatch && (
           <div className="flex flex-col items-center text-center">
-            {qrDataUrl ? (
-              <img
-                src={qrDataUrl}
-                alt={`QR code for ${qrBatch.batch_code}`}
-                className="h-52 w-52 rounded-xl border border-[#DCE4DE] bg-white p-2"
-              />
-            ) : (
-              <div className="flex h-52 w-52 items-center justify-center rounded-xl border border-[#DCE4DE] bg-[#F7F9F7] text-xs text-[#546974]">
-                Generating QR...
-              </div>
-            )}
-            <div className="mt-3 text-xs text-[#546974]">
-              Token: <span className="font-mono text-[#142A36]">{qrBatch.qr_token}</span>
+            <div className="rounded-2xl border border-[#DCE4DE] bg-[#FAFBF9] p-4 shadow-xs">
+              {qrDataUrl ? (
+                <img
+                  src={qrDataUrl}
+                  alt={`QR code for ${qrBatch.batch_code}`}
+                  className="h-52 w-52 rounded-xl bg-white p-2"
+                />
+              ) : (
+                <div className="flex h-52 w-52 items-center justify-center rounded-xl bg-white text-xs text-[#546974]">
+                  Generating QR...
+                </div>
+              )}
             </div>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <div className="mt-3 text-xs text-[#546974]">
+              Token: <span className="font-mono font-semibold text-[#142A36]">{qrBatch.qr_token}</span>
+            </div>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
               {qrDataUrl && (
                 <a href={qrDataUrl} download={`${qrBatch.batch_code}-qr.png`}>
                   <Button variant="outline" size="sm">

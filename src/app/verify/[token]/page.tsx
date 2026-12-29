@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, Clock, MapPin, ShieldAlert } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, MapPin, ShieldAlert, ShieldCheck } from "lucide-react";
 import { AgriTraceLogo } from "@/components/brand/agritrace-logo";
 import { Badge, statusToTone } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,21 +18,24 @@ export default async function PublicVerifyBatchPage({
 
   return (
     <div className="min-h-screen bg-[#F7F9F7] text-[#142A36]">
-      <header className="border-b border-[#DCE4DE] bg-white">
+      <header className="sticky top-0 z-30 border-b border-[#DCE4DE]/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
           <Link href="/">
             <AgriTraceLogo />
           </Link>
-          <Badge tone="neutral">Public Batch Provenance</Badge>
+          <Badge tone="verified">
+            <ShieldCheck className="h-3 w-3" />
+            Public Batch Provenance
+          </Badge>
         </div>
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         {!batch ? (
           <Card>
-            <CardContent className="py-12 text-center">
-              <ShieldAlert className="mx-auto h-8 w-8 text-amber-600" />
-              <h1 className="mt-3 text-lg font-semibold text-[#142A36]">
+            <CardContent className="py-14 text-center">
+              <ShieldAlert className="mx-auto h-9 w-9 text-amber-600" />
+              <h1 className="mt-3 font-display text-lg font-semibold text-[#142A36]">
                 Batch Verification Token Not Found
               </h1>
               <p className="mt-2 text-sm text-[#546974]">
@@ -44,74 +47,85 @@ export default async function PublicVerifyBatchPage({
         ) : (
           <div className="space-y-6">
             {batch.is_synthetic && (
-              <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+              <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3.5 text-xs text-amber-950">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                 <div>
-                  <strong>Synthetic Demonstration Record:</strong> This traceability record is
+                  <strong>Synthetic Demonstration Record:</strong> This traceability certificate is
                   part of an independent software demonstration and does not represent a real
                   commercial shipment or third-party certification.
                 </div>
               </div>
             )}
 
-            <Card>
-              <CardHeader>
+            <div className="bg-forest-banner rounded-2xl border border-[#123C32]/25 p-6 text-white shadow-lg">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle className="text-lg">{batch.batch_code}</CardTitle>
-                    <Badge tone={statusToTone(batch.verification_status)}>
-                      {batch.verification_status === "verified"
-                        ? "Operator Verified"
-                        : batch.verification_status.replaceAll("_", " ")}
-                    </Badge>
-                    <Badge tone="neutral">{batch.current_status.replaceAll("_", " ")}</Badge>
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9CE3BA]">
+                    Restricted Chain-of-Custody Record
                   </div>
-                  <p className="mt-1 text-xs text-[#546974]">
-                    Restricted public provenance summary — personal farmer identifiers are omitted
-                    for data protection.
-                  </p>
+                  <h1 className="mt-1 font-mono text-2xl font-semibold tracking-tight text-white">
+                    {batch.batch_code}
+                  </h1>
                 </div>
-              </CardHeader>
-              <CardContent>
-                {batch.verification_status !== "verified" && (
-                  <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-[#455A64]">
-                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                    <span>
-                      <strong>Verification Notice:</strong> This batch is currently marked{" "}
-                      <code>{batch.verification_status}</code>. Unverified entries are self-reported
-                      operational logs and are not represented as certified or independently audited.
-                    </span>
-                  </div>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone={statusToTone(batch.verification_status)}>
+                    {batch.verification_status === "verified"
+                      ? "Operator Verified"
+                      : batch.verification_status.replaceAll("_", " ")}
+                  </Badge>
+                  <Badge tone="neutral">{batch.current_status.replaceAll("_", " ")}</Badge>
+                </div>
+              </div>
 
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="rounded-lg bg-[#F7F9F7] p-3.5 border border-[#E9EEEA]">
-                    <div className="text-[11px] text-[#546974]">Commodity &amp; Volume</div>
-                    <div className="mt-1 text-sm font-semibold text-[#142A36]">
-                      {batch.crop_type} &bull; {formatNumber(batch.quantity_kg, 1)} {batch.unit}
-                    </div>
+              <p className="mt-2 text-xs text-[#C2D6CE]">
+                Personal farmer identifiers and exact farm coordinates are omitted from public QR
+                summaries for smallholder data protection.
+              </p>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-white/10 bg-black/20 p-3.5">
+                  <div className="text-[10px] uppercase tracking-wider text-[#9BC0B3]">
+                    Commodity &amp; Volume
                   </div>
-                  <div className="rounded-lg bg-[#F7F9F7] p-3.5 border border-[#E9EEEA]">
-                    <div className="text-[11px] text-[#546974]">Origin Cooperative</div>
-                    <div className="mt-1 text-sm font-semibold text-[#142A36]">
-                      {batch.cooperative_name ?? "Cooperative Disclosed Upon Request"}
-                    </div>
-                    <div className="text-[11px] text-[#546974]">
-                      {[batch.district, batch.region_name, batch.country_name]
-                        .filter(Boolean)
-                        .join(", ")}
-                    </div>
-                  </div>
-                  <div className="rounded-lg bg-[#F7F9F7] p-3.5 border border-[#E9EEEA]">
-                    <div className="text-[11px] text-[#546974]">Harvest &amp; Collection</div>
-                    <div className="mt-1 text-sm font-semibold text-[#142A36]">
-                      {formatDate(batch.harvest_date)}
-                    </div>
-                    <div className="text-[11px] text-[#546974]">{batch.collection_point}</div>
+                  <div className="mt-1 font-display text-base font-semibold text-white">
+                    {batch.crop_type} &bull; {formatNumber(batch.quantity_kg, 1)} {batch.unit}
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+                <div className="rounded-xl border border-white/10 bg-black/20 p-3.5">
+                  <div className="text-[10px] uppercase tracking-wider text-[#9BC0B3]">
+                    Origin Cooperative
+                  </div>
+                  <div className="mt-1 font-display text-sm font-semibold text-white">
+                    {batch.cooperative_name ?? "Cooperative Disclosed Upon Request"}
+                  </div>
+                  <div className="text-[11px] text-[#B8D0C7]">
+                    {[batch.district, batch.region_name, batch.country_name]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-black/20 p-3.5">
+                  <div className="text-[10px] uppercase tracking-wider text-[#9BC0B3]">
+                    Harvest &amp; Collection
+                  </div>
+                  <div className="mt-1 font-display text-base font-semibold text-white">
+                    {formatDate(batch.harvest_date)}
+                  </div>
+                  <div className="text-[11px] text-[#B8D0C7]">{batch.collection_point}</div>
+                </div>
+              </div>
+            </div>
+
+            {batch.verification_status !== "verified" && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-[#455A64]">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <span>
+                  <strong>Verification Notice:</strong> This batch is currently marked{" "}
+                  <code>{batch.verification_status}</code>. Unverified entries are self-reported
+                  operational logs and are not represented as certified or independently audited.
+                </span>
+              </div>
+            )}
 
             <Card>
               <CardHeader>
@@ -123,20 +137,20 @@ export default async function PublicVerifyBatchPage({
                     No traceability events recorded for this batch yet.
                   </p>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="relative space-y-4 pl-4 before:absolute before:bottom-3 before:left-[15px] before:top-3 before:w-px before:bg-[#DCE4DE]">
                     {batch.events.map((ev, index) => (
                       <div
                         key={`${ev.event_type}-${index}`}
-                        className="flex items-start gap-3 rounded-lg border border-[#E9EEEA] p-3.5"
+                        className="relative flex items-start gap-3.5 rounded-xl border border-[#EDF2EE] bg-[#FAFBF9] p-3.5"
                       >
-                        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E9EEEA] text-[#123C32]">
+                        <div className="-ml-7 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#DCE4DE] bg-white shadow-2xs">
                           {ev.verification_state === "unverified" ? (
-                            <Clock className="h-3.5 w-3.5 text-amber-700" />
+                            <Clock className="h-3.5 w-3.5 text-amber-600" />
                           ) : (
                             <CheckCircle2 className="h-3.5 w-3.5 text-[#4E9B70]" />
                           )}
                         </div>
-                        <div className="flex-1 min-w-0">
+                        <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-xs font-semibold capitalize text-[#142A36]">
                               {ev.event_type.replaceAll("_", " ")}
@@ -145,12 +159,14 @@ export default async function PublicVerifyBatchPage({
                               {ev.verification_state.replaceAll("_", " ")}
                             </Badge>
                           </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[#546974]">
+                          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[#546974]">
                             <span className="inline-flex items-center gap-1">
-                              <MapPin className="h-3 w-3" />
+                              <MapPin className="h-3 w-3 text-[#4E9B70]" />
                               {ev.location_name}
                             </span>
-                            <span>{formatNumber(ev.quantity_kg, 1)} kg</span>
+                            <span className="font-mono font-medium text-[#142A36]">
+                              {formatNumber(ev.quantity_kg, 1)} kg
+                            </span>
                             <span>{formatDate(ev.event_timestamp)}</span>
                           </div>
                         </div>
