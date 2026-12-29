@@ -134,7 +134,7 @@ export default function InvestorIntelligencePage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#142A36]">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#142A36]">
             Investor Intelligence
           </h1>
           <p className="mt-1 text-xs text-[#546974]">
@@ -149,14 +149,15 @@ export default function InvestorIntelligencePage() {
         )}
       </div>
 
-      {/* Institutional Disclosure Notice */}
-      <div className="flex items-start gap-3 rounded-xl border border-[#BBDCC8] bg-[#E6F4EC]/70 px-4 py-3 text-xs text-[#123C32]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        <div>
-          <strong>Institutional Data Governance Notice:</strong> AgriTrace Intelligence reports
-          empirical farm, cooperative, traceability, and document counts. It does{" "}
-          <strong>not</strong> fabricate financial returns, investment valuations, or credit ratings.
-          Individual farmer PII is omitted from institutional views.
+      {/* Institutional Data Governance Banner */}
+      <div className="bg-forest-banner flex items-start gap-3 rounded-2xl border border-[#123C32]/25 px-5 py-4 text-xs text-[#E3EFEA] shadow-sm">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#7ED0A0]" />
+        <div className="leading-relaxed">
+          <strong className="text-white">Institutional Data Governance Notice:</strong> AgriTrace
+          Intelligence reports empirical farm, cooperative, traceability, and document counts. It
+          does <strong className="text-[#9CE3BA]">not</strong> fabricate financial returns,
+          investment valuations, or credit ratings. Individual farmer PII is omitted from
+          institutional views.
         </div>
       </div>
 

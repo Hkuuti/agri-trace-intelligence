@@ -72,21 +72,21 @@ const PIPELINE_STEPS = [
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#F7F9F7] text-[#142A36]">
+    <div className="bg-canvas-ambient min-h-screen text-[#142A36]">
       {/* Sticky Frosted Header */}
-      <header className="sticky top-0 z-40 border-b border-[#DCE4DE]/80 bg-white/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#DCE4DE]/80 bg-white/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <AgriTraceLogo />
           <nav className="hidden items-center gap-7 text-xs font-medium text-[#455A64] md:flex">
-            <a href="#capabilities" className="hover:text-[#123C32] transition-colors">
+            <a href="#capabilities" className="transition-colors hover:text-[#123C32]">
               Capabilities
             </a>
-            <a href="#architecture" className="hover:text-[#123C32] transition-colors">
+            <a href="#architecture" className="transition-colors hover:text-[#123C32]">
               Architecture
             </a>
             <Link
               href="/verify/SYN-QR-NYERI-COFFEE-001"
-              className="hover:text-[#123C32] transition-colors"
+              className="transition-colors hover:text-[#123C32]"
             >
               Public QR Provenance
             </Link>
@@ -108,19 +108,20 @@ export default function HomePage() {
       </header>
 
       {/* Executive Hero Section */}
-      <section className="relative overflow-hidden border-b border-[#123C32]/20 bg-gradient-to-br from-[#123C32] via-[#0F322A] to-[#142A36] text-[#F7F9F7]">
-        <div className="bg-topo-grid pointer-events-none absolute inset-0 opacity-75" />
-        <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-[#4E9B70]/15 blur-3xl" />
+      <section className="bg-forest-banner relative overflow-hidden border-b border-[#123C32]/25 text-[#F7F9F7]">
+        <div className="pointer-events-none absolute -left-32 bottom-0 h-96 w-96 rounded-full bg-[#4E9B70]/15 blur-3xl" />
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#4E9B70]/40 bg-[#4E9B70]/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9CE3BA]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#4E9B70]/45 bg-[#4E9B70]/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#A2E6BF]">
               <Globe2 className="h-3.5 w-3.5" />
               Sub-Saharan Africa Supply Chain Infrastructure
             </div>
-            <h1 className="mt-5 font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl sm:leading-[1.08]">
+            <h1 className="mt-5 font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl sm:leading-[1.06]">
               Agricultural Intelligence.{" "}
-              <span className="text-[#7ED0A0]">Traceable Supply Chains.</span>{" "}
+              <span className="bg-gradient-to-r from-[#8CE0B0] to-[#4E9B70] bg-clip-text text-transparent">
+                Traceable Supply Chains.
+              </span>{" "}
               Investable Impact.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#C9D8D2]">
@@ -139,7 +140,7 @@ export default function HomePage() {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="border-white/20 bg-white/[0.08] text-white hover:bg-white/15 hover:border-white/35"
+                  className="border-white/20 bg-white/[0.08] text-white hover:border-white/35 hover:bg-white/15"
                 >
                   <QrCode className="h-4 w-4" />
                   Inspect QR Provenance
@@ -162,23 +163,23 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Live Platform Telemetry Preview Card */}
+          {/* Live Platform Telemetry Terminal Card */}
           <div className="lg:col-span-6">
-            <div className="rounded-2xl border border-white/15 bg-[#0C2520]/85 p-5 shadow-[0_28px_80px_-20px_rgba(0,0,0,0.55)] backdrop-blur-md">
+            <div className="relative rounded-2xl border border-white/15 bg-[#0A201B]/90 p-5 shadow-[0_32px_90px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl">
               <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#4E9B70] shadow-[0_0_8px_#4E9B70]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#4E9B70] shadow-[0_0_10px_#4E9B70]" />
                   <span className="font-mono text-[11px] font-medium text-[#D6E6DF]">
-                    EA-CORRIDOR // SYNTHETIC COHORT TELEMETRY
+                    EA-CORRIDOR // TELEMETRY CONSOLE
                   </span>
                 </div>
-                <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#9CE3BA]">
-                  Verified Architecture
+                <span className="rounded-full border border-[#4E9B70]/40 bg-[#4E9B70]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#9CE3BA]">
+                  RLS Verified
                 </span>
               </div>
 
               <div className="mt-4 grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
                   <div className="text-[10px] uppercase tracking-wider text-[#9BC0B3]">
                     Mapped Footprint
                   </div>
@@ -187,7 +188,7 @@ export default function HomePage() {
                   </div>
                   <div className="mt-0.5 text-[10px] text-[#7ED0A0]">8/10 GeoJSON polygons</div>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
                   <div className="text-[10px] uppercase tracking-wider text-[#9BC0B3]">
                     Recorded Harvest
                   </div>
@@ -196,7 +197,7 @@ export default function HomePage() {
                   </div>
                   <div className="mt-0.5 text-[10px] text-[#C9D8D2]">Normalized to kg</div>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
                   <div className="text-[10px] uppercase tracking-wider text-[#9BC0B3]">
                     Coop Readiness
                   </div>
@@ -207,8 +208,14 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
-                <div className="flex items-center justify-between text-[11px]">
+              {/* Simulated Geospatial Coordinate Strip */}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/25 px-3.5 py-2.5 font-mono text-[11px] text-[#B8D0C7]">
+                <span>LAT -0.4785° S • LNG 37.1221° E</span>
+                <span className="text-[#7ED0A0]">NYERI + HUYE CORRIDORS</span>
+              </div>
+
+              <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <span className="font-mono font-semibold text-white">
                     SYN-BCH-KE-2026-001 • SL28 Arabica
                   </span>
@@ -220,19 +227,16 @@ export default function HomePage() {
                 <div className="mt-3 grid grid-cols-4 gap-2 text-[10px] text-[#B7CEC5]">
                   {["Harvested", "Collected", "Milled", "Delivered"].map((stage) => (
                     <div key={stage} className="space-y-1.5">
-                      <div className="h-1.5 rounded-full bg-[#4E9B70]" />
+                      <div className="h-1.5 rounded-full bg-gradient-to-r from-[#4E9B70] to-[#7ED0A0]" />
                       <div>{stage}</div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="mt-3 flex items-center justify-between text-[11px] text-[#9BC0B3]">
-                <span>Independent engineering demonstration • No private PII exposed</span>
-                <Link
-                  href="/login"
-                  className="font-semibold text-[#7ED0A0] hover:underline"
-                >
+              <div className="mt-3.5 flex items-center justify-between text-[11px] text-[#9BC0B3]">
+                <span>Independent demonstration • Zero farmer PII exposed publicly</span>
+                <Link href="/login" className="font-semibold text-[#7ED0A0] hover:underline">
                   Explore Live Workspace →
                 </Link>
               </div>
@@ -287,8 +291,9 @@ export default function HomePage() {
             return (
               <div
                 key={cap.title}
-                className="surface-card surface-card-interactive rounded-2xl p-6"
+                className="surface-card surface-card-interactive relative overflow-hidden rounded-2xl p-6"
               >
+                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#123C32] via-[#4E9B70] to-transparent opacity-70" />
                 <div className="flex items-center justify-between">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#DCE4DE] bg-[#F7F9F7] text-[#123C32]">
                     <Icon className="h-5 w-5" />

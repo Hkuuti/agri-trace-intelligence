@@ -237,7 +237,7 @@ export default function FarmersPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#142A36]">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#142A36]">
             Farmer Registry
           </h1>
           <p className="mt-1 text-xs text-[#546974]">

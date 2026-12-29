@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Building2, MapPin, Plus, Users } from "lucide-react";
+import Link from "next/link";
+import { Building2, ClipboardCheck, MapPin, Plus, Users } from "lucide-react";
 import { useWorkspace } from "@/components/providers/workspace-context";
 import { Badge, statusToTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -105,7 +106,7 @@ export default function CooperativesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#142A36]">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#142A36]">
             Cooperative Management
           </h1>
           <p className="mt-1 text-xs text-[#546974]">
@@ -145,46 +146,60 @@ export default function CooperativesPage() {
             );
 
             return (
-              <Card key={coop.id}>
+              <Card key={coop.id} interactive>
                 <CardHeader>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <CardTitle>{coop.name}</CardTitle>
+                      <CardTitle className="text-[15px]">{coop.name}</CardTitle>
                       <Badge tone={statusToTone(coop.verification_status)}>
                         {coop.verification_status.replaceAll("_", " ")}
                       </Badge>
                     </div>
                     <CardDescription>
-                      Reg: <span className="font-mono">{coop.registration_number}</span> &bull;{" "}
-                      {coop.district}, {countryMap.get(coop.country_id)} &bull;{" "}
+                      Reg: <span className="font-mono text-[#123C32]">{coop.registration_number}</span>{" "}
+                      &bull; {coop.district}, {countryMap.get(coop.country_id)} &bull;{" "}
                       {coop.primary_commodity}
                     </CardDescription>
                   </div>
+                  <Link href="/due-diligence">
+                    <Button variant="outline" size="sm">
+                      <ClipboardCheck className="h-3.5 w-3.5" />
+                      Audit
+                    </Button>
+                  </Link>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
-                    <div className="rounded-lg bg-[#F7F9F7] p-3 border border-[#E9EEEA]">
-                      <div className="text-[#546974]">Members / Plots</div>
-                      <div className="mt-1 flex items-center gap-1 font-semibold text-[#142A36]">
+                    <div className="rounded-xl border border-[#EDF2EE] bg-[#FAFBF9] p-3">
+                      <div className="text-[10px] uppercase tracking-wider text-[#5E7682]">
+                        Plots / Target
+                      </div>
+                      <div className="mt-1 flex items-center gap-1 font-mono font-semibold text-[#142A36] tabular-nums">
                         <Users className="h-3.5 w-3.5 text-[#4E9B70]" />
-                        {farmers.length || farms.length} / {coop.member_count_target}
+                        {farmers.length || farms.length}/{coop.member_count_target}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[#F7F9F7] p-3 border border-[#E9EEEA]">
-                      <div className="text-[#546974]">Mapped Land</div>
-                      <div className="mt-1 font-semibold text-[#142A36]">
+                    <div className="rounded-xl border border-[#EDF2EE] bg-[#FAFBF9] p-3">
+                      <div className="text-[10px] uppercase tracking-wider text-[#5E7682]">
+                        Mapped Land
+                      </div>
+                      <div className="mt-1 font-mono font-semibold text-[#142A36] tabular-nums">
                         {formatNumber(totalHa, 2)} ha
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[#F7F9F7] p-3 border border-[#E9EEEA]">
-                      <div className="text-[#546974]">Production</div>
-                      <div className="mt-1 font-semibold text-[#142A36]">
+                    <div className="rounded-xl border border-[#EDF2EE] bg-[#FAFBF9] p-3">
+                      <div className="text-[10px] uppercase tracking-wider text-[#5E7682]">
+                        Production
+                      </div>
+                      <div className="mt-1 font-mono font-semibold text-[#142A36] tabular-nums">
                         {formatNumber(prodKg)} kg
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[#F7F9F7] p-3 border border-[#E9EEEA]">
-                      <div className="text-[#546974]">Readiness</div>
-                      <div className="mt-1 font-semibold text-[#123C32]">
+                    <div className="rounded-xl border border-[#EDF2EE] bg-[#FAFBF9] p-3">
+                      <div className="text-[10px] uppercase tracking-wider text-[#5E7682]">
+                        Readiness
+                      </div>
+                      <div className="mt-1 font-mono font-semibold text-[#123C32] tabular-nums">
                         {latestAssessment
                           ? `${latestAssessment.overall_completeness_pct}%`
                           : "Unassessed"}
@@ -192,17 +207,34 @@ export default function CooperativesPage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF3EF] pt-3 text-xs text-[#546974]">
+                  {latestAssessment && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] text-[#546974]">
+                        <span>8-Dimension Evidence Readiness</span>
+                        <span className="font-mono font-semibold text-[#123C32]">
+                          {latestAssessment.overall_completeness_pct}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-[#E9EEEA]">
+                        <div
+                          className="h-full rounded-full bg-[#4E9B70]"
+                          style={{ width: `${latestAssessment.overall_completeness_pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EDF2EE] pt-3 text-xs text-[#546974]">
                     <span className="inline-flex items-center gap-1.5">
                       <MapPin className="h-3.5 w-3.5 text-[#4E9B70]" />
-                      {coop.latitude !== null && coop.longitude !== null
-                        ? `${coop.latitude.toFixed(4)}, ${coop.longitude.toFixed(4)}`
-                        : "Coordinates pending"}{" "}
+                      <span className="font-mono text-[11px]">
+                        {coop.latitude !== null && coop.longitude !== null
+                          ? `${coop.latitude.toFixed(4)}, ${coop.longitude.toFixed(4)}`
+                          : "Coordinates pending"}
+                      </span>
                       &bull; {docsCount} governance docs
                     </span>
-                    <span>
-                      Contact: {coop.contact_name ?? "Assigned Manager"}
-                    </span>
+                    <span>Contact: {coop.contact_name ?? "Assigned Manager"}</span>
                   </div>
                 </CardContent>
               </Card>

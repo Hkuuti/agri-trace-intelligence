@@ -668,20 +668,21 @@ function KpiCard({
   icon: React.ReactNode;
 }) {
   return (
-    <Card interactive>
+    <Card interactive className="relative">
+      <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#123C32] via-[#4E9B70] to-transparent opacity-80" />
       <CardContent className="p-5">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5E7682]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5E7682]">
             {title}
           </span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#E6EDE8] bg-[#F7F9F7]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#DCE4DE] bg-[#F7F9F7] shadow-2xs">
             {icon}
           </div>
         </div>
-        <div className="mt-3 font-display text-2xl font-semibold tracking-tight text-[#142A36] tabular-nums">
+        <div className="mt-3 font-display text-[26px] font-semibold leading-none tracking-tight text-[#142A36] tabular-nums">
           {value}
         </div>
-        <div className="mt-1 text-[11px] text-[#546974]">{subtitle}</div>
+        <div className="mt-2 text-[11px] text-[#546974]">{subtitle}</div>
       </CardContent>
     </Card>
   );

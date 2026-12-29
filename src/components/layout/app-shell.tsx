@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -100,6 +100,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
+  const [activeResultIdx, setActiveResultIdx] = useState(0);
   const [resetMode, setResetMode] = useState<"empty" | "synthetic_demo" | null>(null);
   const [resetting, setResetting] = useState(false);
 
@@ -119,7 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const currentPageLabel = getCurrentPageLabel(pathname);
 
-  const commandResults = useMemo(() => {
+  const buildCommandResults = () => {
     const q = commandQuery.trim().toLowerCase();
     const navMatches = NAV_GROUPS.flatMap((g) => g.items)
       .filter((item) => !(item.hiddenForInvestor && session?.role === "investor"))
@@ -163,7 +164,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       }));
 
     return [...navMatches, ...farmerMatches, ...batchMatches].slice(0, 10);
-  }, [commandQuery, session?.role, snapshot]);
+  };
+
+  const commandResults = buildCommandResults();
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -209,7 +212,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-gradient-to-b from-[#123C32] via-[#0F3129] to-[#142A36] text-[#F7F9F7]">
+    <div className="flex h-full flex-col bg-gradient-to-b from-[#123C32] via-[#0E2F27] to-[#142A36] text-[#F7F9F7]">
       <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-4">
         <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
           <AgriTraceLogo darkSurface />
@@ -224,17 +227,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Quick Command Search */}
-      <div className="px-3 pt-3">
+      <div className="px-3 pt-3.5">
         <button
           type="button"
-          onClick={() => setCommandOpen(true)}
-          className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-xs text-[#C7DAD2] transition-colors hover:border-[#4E9B70]/50 hover:bg-white/10 cursor-pointer"
+          onClick={() => {
+            setActiveResultIdx(0);
+            setCommandOpen(true);
+          }}
+          className="flex w-full items-center justify-between rounded-xl border border-white/12 bg-white/[0.06] px-3 py-2 text-xs text-[#CBE0D7] shadow-inner transition-all hover:border-[#4E9B70]/60 hover:bg-white/10 cursor-pointer"
         >
           <span className="inline-flex items-center gap-2">
             <Search className="h-3.5 w-3.5 text-[#7ED0A0]" />
-            Quick jump...
+            Command jump...
           </span>
-          <kbd className="inline-flex items-center gap-0.5 rounded-md bg-black/25 px-1.5 py-0.5 font-mono text-[10px] text-[#9BC0B3]">
+          <kbd className="inline-flex items-center gap-0.5 rounded-md border border-white/10 bg-black/30 px-1.5 py-0.5 font-mono text-[10px] text-[#9BC0B3]">
             <Command className="h-2.5 w-2.5" />K
           </kbd>
         </button>
@@ -248,7 +254,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           if (visibleItems.length === 0) return null;
           return (
             <div key={group.label}>
-              <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.11em] text-[#8FB7A8]">
+              <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#84AE9E]">
                 {group.label}
               </div>
               <nav className="space-y-0.5">
@@ -263,9 +269,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
                       className={cn(
-                        "group relative flex items-center justify-between rounded-xl px-2.5 py-2 text-[13px] font-medium transition-all",
+                        "group relative flex items-center justify-between rounded-xl px-2.5 py-2 text-[13px] font-medium transition-all duration-150",
                         active
-                          ? "bg-gradient-to-r from-[#4E9B70]/30 to-[#4E9B70]/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] ring-1 ring-[#4E9B70]/45"
+                          ? "bg-gradient-to-r from-[#4E9B70]/35 via-[#4E9B70]/20 to-transparent text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] ring-1 ring-[#4E9B70]/50"
                           : "text-[#CFE0D9] hover:bg-white/[0.07] hover:text-white"
                       )}
                     >
@@ -274,14 +280,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           className={cn(
                             "h-4 w-4 shrink-0 transition-colors",
                             active
-                              ? "text-[#7ED0A0]"
+                              ? "text-[#8CE0B0]"
                               : "text-[#8FB7A8] group-hover:text-[#7ED0A0]"
                           )}
                         />
                         <span>{item.label}</span>
                       </span>
                       {active && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#7ED0A0] shadow-[0_0_8px_#4E9B70]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#7ED0A0] shadow-[0_0_10px_#4E9B70]" />
                       )}
                     </Link>
                   );
@@ -293,7 +299,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <div className="border-t border-white/[0.08] p-3 text-xs">
-        <div className="rounded-xl border border-white/10 bg-black/25 p-3 backdrop-blur-xs">
+        <div className="rounded-xl border border-white/12 bg-black/30 p-3 shadow-inner">
           <div className="flex items-center justify-between gap-2">
             <span className="truncate font-semibold text-white">
               {session?.fullName ?? "Authenticated User"}
@@ -303,7 +309,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mt-0.5 text-[11px] font-medium text-[#8FB7A8]">
             {session ? ROLE_LABELS[session.role] : "Guest"}
           </div>
-          <div className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-white/[0.05] px-2 py-1.5 text-[10px] text-[#B5D0C6]">
+          <div className="mt-2.5 flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-white/[0.04] px-2 py-1.5 text-[10px] text-[#B5D0C6]">
             <Activity className="h-3 w-3 shrink-0 text-[#4E9B70]" />
             <span className="truncate">
               {session?.mode === "supabase"
@@ -326,9 +332,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F7F9F7] text-[#142A36]">
+    <div className="bg-canvas-ambient flex min-h-screen text-[#142A36]">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-[264px] shrink-0 border-r border-[#123C32]/15 lg:block">
+      <aside className="hidden w-[264px] shrink-0 border-r border-[#123C32]/15 shadow-[4px_0_24px_-16px_rgba(18,60,50,0.2)] lg:block">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
@@ -345,7 +351,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#DCE4DE]/80 bg-white/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#DCE4DE]/80 bg-white/80 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -358,7 +364,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#5E7682]">
                 <span>{currentPageLabel.group}</span>
                 <ChevronRight className="h-3 w-3" />
-                <span className="text-[#123C32] font-semibold">{currentPageLabel.label}</span>
+                <span className="font-semibold text-[#123C32]">{currentPageLabel.label}</span>
               </div>
               <div className="mt-0.5 flex items-center gap-2">
                 <span className="truncate text-xs font-semibold text-[#142A36] sm:text-[13px]">
@@ -372,6 +378,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveResultIdx(0);
+                setCommandOpen(true);
+              }}
+              className="hidden items-center gap-2 rounded-xl border border-[#D2DDD5] bg-[#FAFBF9] px-3 py-1.5 text-xs text-[#546974] transition-colors hover:border-[#4E9B70] hover:bg-white hover:text-[#142A36] xl:inline-flex cursor-pointer"
+            >
+              <Search className="h-3.5 w-3.5 text-[#4E9B70]" />
+              <span>Search network...</span>
+              <kbd className="rounded bg-[#E9EEEA] px-1.5 py-0.5 font-mono text-[10px] text-[#142A36]">
+                ⌘K
+              </kbd>
+            </button>
+
             {session?.mode === "local_sandbox" && can("manage_organization") && (
               <div className="hidden md:flex items-center gap-1.5">
                 <Button
@@ -461,17 +482,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-7 sm:px-6 lg:px-8">
+        <main className="animate-fade-up flex-1 px-4 py-7 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-[1440px]">{children}</div>
         </main>
       </div>
 
-      {/* Command Palette Modal */}
+      {/* Command Palette Modal with Keyboard Arrow Navigation */}
       <Modal
         open={commandOpen}
         onOpenChange={setCommandOpen}
         title="Quick Workspace Navigation"
-        description="Jump directly to any module, farmer profile, or harvest batch."
+        description="Use ↑ / ↓ and Enter to jump to any module, farmer profile, or harvest batch."
         maxWidth="max-w-lg"
       >
         <div className="space-y-3">
@@ -480,7 +501,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <input
               autoFocus
               value={commandQuery}
-              onChange={(e) => setCommandQuery(e.target.value)}
+              onChange={(e) => {
+                setCommandQuery(e.target.value);
+                setActiveResultIdx(0);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setActiveResultIdx((i) => Math.min(i + 1, Math.max(commandResults.length - 1, 0)));
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setActiveResultIdx((i) => Math.max(i - 1, 0));
+                } else if (e.key === "Enter" && commandResults[activeResultIdx]) {
+                  e.preventDefault();
+                  const chosen = commandResults[activeResultIdx];
+                  setCommandOpen(false);
+                  setCommandQuery("");
+                  router.push(chosen.href);
+                }
+              }}
               placeholder="Search modules, farmer codes, districts, or batch IDs..."
               className="h-10 w-full rounded-xl border border-[#CFDAD2] bg-[#FAFBF9] pl-10 pr-3 text-sm text-[#142A36] focus:border-[#123C32] focus:bg-white focus:outline-none"
             />
@@ -491,16 +530,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 No matching modules or records found.
               </p>
             ) : (
-              commandResults.map((res) => (
+              commandResults.map((res, idx) => (
                 <button
                   key={`${res.id}-${res.href}`}
                   type="button"
+                  onMouseEnter={() => setActiveResultIdx(idx)}
                   onClick={() => {
                     setCommandOpen(false);
                     setCommandQuery("");
                     router.push(res.href);
                   }}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#E9EEEA]/70 cursor-pointer"
+                  className={cn(
+                    "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer",
+                    idx === activeResultIdx
+                      ? "bg-[#E8F6EE] ring-1 ring-[#4E9B70]/40"
+                      : "hover:bg-[#E9EEEA]/70"
+                  )}
                 >
                   <div>
                     <div className="text-xs font-semibold text-[#142A36]">{res.title}</div>

@@ -13,6 +13,10 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   html,
   body {
     background-color: #F7F9F7;
@@ -28,7 +32,7 @@
   h3,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.03em;
   }
 }
 
@@ -46,10 +50,11 @@
 .bg-forest-banner {
   background-color: #123C32;
   background-image:
+    radial-gradient(ellipse 80% 60% at 85% -10%, rgba(78, 155, 112, 0.28), transparent 65%),
     linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(125deg, #123C32 0%, #0F322A 52%, #142A36 100%);
-  background-size: 36px 36px, 36px 36px, 100% 100%;
+    linear-gradient(128deg, #123C32 0%, #0E3129 52%, #142A36 100%);
+  background-size: 100% 100%, 36px 36px, 36px 36px, 100% 100%;
 }
 
 .bg-light-grid {
@@ -59,25 +64,50 @@
   background-size: 32px 32px;
 }
 
+.bg-canvas-ambient {
+  background-color: #F7F9F7;
+  background-image:
+    radial-gradient(ellipse 90% 45% at 50% -12%, rgba(78, 155, 112, 0.08), transparent 65%),
+    radial-gradient(ellipse 50% 35% at 95% 8%, rgba(18, 60, 50, 0.05), transparent 60%);
+}
+
 .surface-card {
-  background: #ffffff;
-  border: 1px solid rgba(20, 42, 54, 0.09);
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdfc 100%);
+  border: 1px solid rgba(20, 42, 54, 0.085);
   box-shadow:
-    0 1px 2px rgba(20, 42, 54, 0.03),
-    0 8px 24px -14px rgba(18, 60, 50, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(20, 42, 54, 0.035),
+    0 12px 32px -18px rgba(18, 60, 50, 0.14);
 }
 
 .surface-card-interactive {
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 180ms ease;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
 }
 
 .surface-card-interactive:hover {
+  transform: translateY(-1px);
   border-color: rgba(78, 155, 112, 0.45);
   box-shadow:
-    0 2px 6px rgba(20, 42, 54, 0.05),
-    0 14px 30px -14px rgba(18, 60, 50, 0.18);
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 4px 10px rgba(20, 42, 54, 0.05),
+    0 18px 36px -16px rgba(18, 60, 50, 0.2);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Custom sleek scrollbars */
@@ -93,16 +123,39 @@
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(18, 60, 50, 0.32);
+  background: rgba(18, 60, 50, 0.34);
 }
 
-/* Leaflet map container polish */
+/* Leaflet map precision console styling */
 .leaflet-container {
   font-family: inherit;
   z-index: 1;
 }
-.leaflet-popup-content-wrapper {
+.leaflet-control-zoom {
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
   border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 10px 28px -8px rgba(20, 42, 54, 0.35) !important;
+}
+.leaflet-control-zoom a {
+  background-color: rgba(20, 42, 54, 0.9) !important;
+  color: #f7f9f7 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  font-weight: 600 !important;
+}
+.leaflet-control-zoom a:hover {
+  background-color: #123c32 !important;
+  color: #7ed0a0 !important;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 14px !important;
   border: 1px solid rgba(20, 42, 54, 0.1);
-  box-shadow: 0 12px 32px -8px rgba(20, 42, 54, 0.22) !important;
+  box-shadow: 0 16px 40px -10px rgba(20, 42, 54, 0.25) !important;
+  padding: 2px !important;
+}
+.leaflet-popup-tip {
+  box-shadow: none !important;
 }
